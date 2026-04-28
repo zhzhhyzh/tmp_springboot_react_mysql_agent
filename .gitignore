@@ -1,0 +1,37 @@
+# ---- OS ----
+.DS_Store
+Thumbs.db
+
+# ---- IDE ----
+.idea/
+.vscode/
+*.iml
+
+# ---- Env ----
+.env
+*.env.local
+
+# ---- Java / Maven ----
+backend/target/
+backend/.mvn/
+backend/mvnw
+backend/mvnw.cmd
+*.class
+*.jar
+
+# ---- Node ----
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# ---- Python ----
+orchestrator/.venv/
+orchestrator/__pycache__/
+orchestrator/**/__pycache__/
+*.pyc
+
+# ---- Docker ----
+**/.dockerignore
