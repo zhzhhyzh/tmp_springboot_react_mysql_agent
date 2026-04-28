@@ -55,7 +55,7 @@ CREATE TABLE task (
 -- ===== seed: admin / admin123 (BCrypt hash below) =====
 INSERT INTO user_account (username, email, password_hash, status, role)
 VALUES ('admin', 'admin@example.com',
-        '$2a$10$7EqJtq98hPqEX7fNZaFWoOhi5nVlqWgS5eOQGE0a8JY3g7s0WxDUK',
+        '$2b$10$EzNm/wK5Gw.vI5b4dH0w8OOs.2zbLFPTqSOcPCwmT1e.rWR1Q/flu',
         'ACTIVE', 'ADMIN');
 
 INSERT INTO user_profile (user_id, full_name, bio)

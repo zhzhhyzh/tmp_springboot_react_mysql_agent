@@ -7,6 +7,8 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.slf4j.MDC;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -18,6 +20,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 import java.util.List;
 
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
@@ -41,15 +44,21 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                         && !Boolean.TRUE.equals(redis.hasKey("bl:" + jti))) {
                     String username = c.get("username", String.class);
                     String role = c.get("role", String.class);
+                    Long userId = Long.valueOf(c.getSubject());
                     var auth = new UsernamePasswordAuthenticationToken(
-                            new AuthUser(Long.valueOf(c.getSubject()), username, role),
+                            new AuthUser(userId, username, role),
                             null,
                             List.of(new SimpleGrantedAuthority("ROLE_" + role)));
                     auth.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                     SecurityContextHolder.getContext().setAuthentication(auth);
+                    MDC.put("userId", String.valueOf(userId));
+                    log.debug("jwt auth ok user={} role={} jti={}", username, role, jti);
+                } else if ("access".equals(type) && jti != null) {
+                    log.warn("jwt blacklisted jti={}", jti);
                 }
-            } catch (Exception ignore) {
+            } catch (Exception e) {
                 // invalid token -> leave context empty -> 401 downstream
+                log.warn("jwt invalid: {}", e.getMessage());
             }
         }
         chain.doFilter(request, response);
